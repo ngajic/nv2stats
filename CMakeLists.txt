@@ -26,6 +26,23 @@ add_executable(nv2stats
 
 target_compile_definitions(nv2stats PRIVATE OPT_LIST_FILE="nv2stats_opts.def")
 check_options_sorted(${CMAKE_CURRENT_SOURCE_DIR}/nv2stats_opts.def)
+set(NV2_HS_URL "" CACHE STRING "URL of Nv2.0 highscore files, e.g. example.com/scores.")
+set(NV2_DEMO_URL "" CACHE STRING "URL of Nv2.0 demo files, e.g. example.com/demos.")
+
+if(NOT NV2_HS_URL OR NOT NV2_DEMO_URL)
+  message(WARNING
+    "NV2_HS_URL and NV2_DEMO_URL must both be set, nv2stats will not compile.\n"
+    "Configure with:\n"
+    "  cmake -S . -B build -DNV2_HS_URL=example.com/scores -DNV2_DEMO_URL=example.com/demos")
+endif()
+
+if(NV2_HS_URL)
+  target_compile_definitions(nv2stats PRIVATE NV2_HS_URL="${NV2_HS_URL}")
+endif()
+
+if(NV2_DEMO_URL)
+  target_compile_definitions(nv2stats PRIVATE NV2_DEMO_URL="${NV2_DEMO_URL}")
+endif()
 
 add_executable(nv2editor
     nv2editor.c
