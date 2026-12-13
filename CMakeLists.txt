@@ -12,6 +12,8 @@ set(BUILD_SHARED_LIBS ON)
 find_package(SQLite3 REQUIRED)
 find_package(ZLIB REQUIRED)
 
+include(cmake/CheckOptionsSorted.cmake)
+
 add_executable(nv2stats
     main.c
     base64.h base64.c
@@ -22,19 +24,19 @@ add_executable(nv2stats
     usage.h
 )
 
-add_executable(nv2ninjaremoval
-    main_ninjaremoval.c
+target_compile_definitions(nv2stats PRIVATE OPT_LIST_FILE="nv2stats_opts.def")
+check_options_sorted(${CMAKE_CURRENT_SOURCE_DIR}/nv2stats_opts.def)
+
+add_executable(nv2editor
+    nv2editor.c
+    opt.c
 )
 
-if(MSVC)
-    target_compile_options(nv2ninjaremoval PRIVATE
-        $<$<NOT:$<CONFIG:Debug>>:/O2 /Oi /GL /Gy>
-    )
-    target_link_options(nv2ninjaremoval PRIVATE
-        $<$<NOT:$<CONFIG:Debug>>:/LTCG>
-    )
-else()
-    target_compile_options(nv2ninjaremoval PRIVATE
+target_compile_definitions(nv2editor PRIVATE OPT_LIST_FILE="nv2editor_opts.def")
+check_options_sorted(${CMAKE_CURRENT_SOURCE_DIR}/nv2editor_opts.def)
+
+function(common_target_options target)
+    target_compile_options(${target} PRIVATE
         -Wall -Wextra -Wpedantic
         -Wshadow -Wdouble-promotion -Wconversion -Wsign-conversion
         -Wnull-dereference -Wstrict-prototypes -Wmissing-prototypes
@@ -50,28 +52,21 @@ else()
         -funroll-loops
         -fomit-frame-pointer
     )
-    target_link_options(nv2ninjaremoval PRIVATE
+    target_link_options(${target} PRIVATE
         -flto
     )
+endfunction()
 
-    target_compile_options(nv2stats PRIVATE
-        -Wall -Wextra -Wpedantic
-        -Wshadow -Wdouble-promotion -Wconversion -Wsign-conversion
-        -Wnull-dereference -Wstrict-prototypes -Wmissing-prototypes
-        -Wno-unused-function -Wno-missing-braces
-
-        -fanalyzer
-
-        -fstack-protector-strong
-
-        $<$<CONFIG:Debug>:-fsanitize=address,undefined>
+if(MSVC)
+    target_compile_options(nv2editor PRIVATE
+        $<$<NOT:$<CONFIG:Debug>>:/O2 /Oi /GL /Gy>
     )
-
-    target_link_options(nv2stats PRIVATE
-        $<$<CONFIG:Debug>:-fsanitize=address,undefined>
+    target_link_options(nv2editor PRIVATE
+        $<$<NOT:$<CONFIG:Debug>>:/LTCG>
     )
-
-
+else()
+    common_target_options(nv2editor)
+    common_target_options(nv2stats)
 endif()
 
 target_link_libraries(nv2stats PRIVATE

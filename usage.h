@@ -209,6 +209,21 @@ static void update_charts_usage(void)
     puts("Description: generate timeline and current rankings chart\n");
 }
 
+static void edit_red_gold_usage(void)
+{
+    puts(__func__);
+}
+
+static void edit_switch_gold_mine_usage(void)
+{
+    puts(__func__);
+}
+
+static void edit_single_ninja_usage(void)
+{
+    puts(__func__);
+}
+
 static void usage(void)
 {
     fputs(""
