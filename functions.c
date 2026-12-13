@@ -146,14 +146,14 @@ static const char *end_transaction = { "END TRANSACTION" };
 #endif
 
 //! Command for downloading level leaderboard
-static const char *download_scores_template = { "wget -q -N http://NV2_HS_URL/%1u/%02u/%03u.txt 2>nul" };
+static const char *download_scores_template = { "wget -q -N http://" NV2_HS_URL "/%1u/%02u/%03u.txt 2>nul" };
 
 #ifndef NV2_DEMO_URL
 #   error "NV2_DEMO_URL is not set, you must provide URL path to Nv2.0 demos!"
 #endif
 
 //! Command for downloading demo data
-static const char *download_demos_template = { "wget -q http://NV2_DEMO_URL/%s 2>nul" };
+static const char *download_demos_template = { "wget -q http://" NV2_DEMO_URL "/%s 2>nul" };
 
 //! Scores by level and position
 unsigned loadScores[NUM_LEVELS][NUM_ENTRIES];
