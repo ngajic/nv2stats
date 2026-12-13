@@ -45,6 +45,7 @@ if(NV2_DEMO_URL)
 endif()
 
 add_executable(nv2editor
+    main.c
     nv2editor.c
     opt.c
 )

@@ -3,16 +3,36 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stddef.h>
+#include <time.h>
 
-int main(int argc, char **argv)
+int edit_red_gold(int argc, char **argv, struct tm *t)
 {
+	(void) argc;
+	(void) argv;
+	(void) t;
 
+	return 0;
+}
+
+
+int edit_switch_gold_mine(int argc, char **argv, struct tm *t)
+{
+	(void) argc;
+	(void) argv;
+	(void) t;
+
+	return 0;
+}
+
+int edit_single_ninja(int argc, char **argv, struct tm *t)
+{
+	(void) t;
 	FILE* fr;
-	if (argc < 2) {
+	if (argc < 1) {
 		fr = stdin;
 	}
-	else if (fr = fopen(argv[1], "r"), fr == NULL) {
-		fprintf(stderr, "Error reading file %s", argv[1]);
+	else if (fr = fopen(argv[0], "r"), fr == NULL) {
+		fprintf(stderr, "Error reading file %s", argv[0]);
 		return 2;
 	}
 
