@@ -243,6 +243,14 @@ static void edit_single_ninja_usage(void)
     puts("Fix map by removing exceeding number of ninjas and keeping only one, the first one in the data.\n");
 }
 
+static void edit_speedrun_usage(void)
+{
+    puts("Usage: nv2editor.exe -s [<map_file>]");
+    puts("---------------------------------------");
+    puts("<map_file>        - Optional path to the map file used as input, if omitted standard input is used.");
+    puts("Make speedrun map out of given input map.\n");
+}
+
 // ToDo: Fix usage between two targets. Both targets use following usage description.
 static void usage(void)
 {

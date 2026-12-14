@@ -50,31 +50,6 @@ int edit_red_gold(int argc, char **argv, struct tm *t)
 	unsigned cnt_gold = 0;
 	unsigned cnt_mine = 0;
 
-	// Read gold object count
-	for (size_t i = 0; i < 4U; i++) {
-		ch = fgetc(fr);
-
-		unsigned ch_value;
-		if (isdigit(ch))
-			ch_value = (unsigned)(ch - '0');
-		else if (isxdigit(ch))
-			ch_value = (unsigned)(10 + tolower(ch) - 'a');
-		else
-			assert(false);
-			 
-		cnt_gold += pwr[i] * ch_value;
-	}
-
-
-	for (size_t i = 0; i < cnt_gold * 4; i++)
-		maps_buffer[0][i] = (char)fgetc(fr);
-
-	// No Gold
-	putchar('0');
-	putchar('0');
-	putchar('0');
-	putchar('0');
-
 	// Read mine object count
 	for (size_t i = 0; i < 4U; i++) {
 		ch = fgetc(fr);
@@ -90,6 +65,24 @@ int edit_red_gold(int argc, char **argv, struct tm *t)
 		cnt_mine += pwr[i] * ch_value;
 	}
 
+	for (size_t i = 0; i < cnt_mine * 4; i++)
+		maps_buffer[0][i] = (char)fgetc(fr);
+
+	// Read gold object count
+	for (size_t i = 0; i < 4U; i++) {
+		ch = fgetc(fr);
+
+		unsigned ch_value;
+		if (isdigit(ch))
+			ch_value = (unsigned)(ch - '0');
+		else if (isxdigit(ch))
+			ch_value = (unsigned)(10 + tolower(ch) - 'a');
+		else
+			assert(false);
+			 
+		cnt_gold += pwr[i] * ch_value;
+	}
+
 	// Update to new mine count
 	cnt_mine += cnt_gold;
 	char buf[5];
@@ -99,9 +92,21 @@ int edit_red_gold(int argc, char **argv, struct tm *t)
 	putchar(buf[3]);
 	putchar(buf[2]);
 
-	// Add gold pos data that is now for mines
-	for (size_t i = 0; i < cnt_gold * 4; i++)
+	// Add mine pos data
+	for (size_t i = 0; i < cnt_mine * 4; i++)
 		putchar(maps_buffer[0][i]);
+	
+	// Add gold data as mine data
+	for (size_t i = 0; i < cnt_gold * 4; i++) {
+		ch = fgetc(fr);
+		putchar(ch);
+	}
+	
+	// No Gold
+	putchar('0');
+	putchar('0');
+	putchar('0');
+	putchar('0');
 
 	// Read all other object data
 	while ((ch = fgetc(fr)) != EOF) {
@@ -145,29 +150,9 @@ int edit_switch_gold_mine(int argc, char **argv, struct tm *t)
 	unsigned cnt_gold = 0;
 	unsigned cnt_mine = 0;
 
-	// Read gold object count
+	// Read mine object count
 	for (size_t i = 0; i < 4U; i++) {
 		ch = fgetc(fr);
-
-		unsigned ch_value;
-		if (isdigit(ch))
-			ch_value = (unsigned)(ch - '0');
-		else if (isxdigit(ch))
-			ch_value = (unsigned)(10 + tolower(ch) - 'a');
-		else
-			assert(false);
-			 
-		cnt_gold += pwr[i] * ch_value;
-	}
-
-	// Collect gold position data
-	for (size_t i = 0; i < cnt_gold * 4; i++)
-		maps_buffer[0][i] = (char)fgetc(fr);
-
-	// Read mine object count and place it to output as gold data
-	for (size_t i = 0; i < 4U; i++) {
-		ch = fgetc(fr);
-		putchar(ch);
 
 		unsigned ch_value;
 		if (isdigit(ch))
@@ -180,19 +165,39 @@ int edit_switch_gold_mine(int argc, char **argv, struct tm *t)
 		cnt_mine += pwr[i] * ch_value;
 	}
 
-	for (size_t i = 0; i < cnt_mine * 4; i++) {
+	// Collect gold position data
+	for (size_t i = 0; i < cnt_mine * 4; i++)
+		maps_buffer[0][i] = (char)fgetc(fr);
+
+	// Read gold object count and place it to output as mine data
+	for (size_t i = 0; i < 4U; i++) {
+		ch = fgetc(fr);
+		putchar(ch);
+
+		unsigned ch_value;
+		if (isdigit(ch))
+			ch_value = (unsigned)(ch - '0');
+		else if (isxdigit(ch))
+			ch_value = (unsigned)(10 + tolower(ch) - 'a');
+		else
+			assert(false);
+			 
+		cnt_gold += pwr[i] * ch_value;
+	}
+
+	for (size_t i = 0; i < cnt_gold * 4; i++) {
 		ch = fgetc(fr);
 		putchar(ch);
 	}
 
 	char buf[5];
-	snprintf(buf, sizeof buf, "%04x", cnt_gold);
+	snprintf(buf, sizeof buf, "%04x", cnt_mine);
 	putchar(buf[1]);
 	putchar(buf[0]);
 	putchar(buf[3]);
 	putchar(buf[2]);
 
-	// Add gold pos data that is now for mines
+	// Add mine pos data that is now for gold
 	for (size_t i = 0; i < cnt_gold; i++)
 		putchar(maps_buffer[0][i]);
 
@@ -315,7 +320,7 @@ int edit_single_ninja(int argc, char **argv, struct tm *t)
 	} while (ch != '#');
 
 	// reading 8 bytes of rubish + tiles data
-	for (size_t i = 0; i < 8U + 1426U; i++) {
+	for (size_t i = 0; i < 8U + TILE_DATA_BYTE_COUNT; i++) {
 		ch = fgetc(fr);
 		putchar(ch);
 	}
@@ -355,6 +360,93 @@ int edit_single_ninja(int argc, char **argv, struct tm *t)
 
 	// Disregard all other ninjas placement data
 	while (ninjas--) {
+		(void)fgetc(fr);
+	}
+
+	// Read all other object data
+	while ((ch = fgetc(fr)) != EOF) {
+		putchar(ch);
+	}
+
+	fclose(fr);
+
+	return 0;
+}
+
+int edit_speedrun(int argc, char **argv, struct tm *t)
+{
+	(void) t;
+	FILE* fr;
+	if (argc < 1) {
+		fr = stdin;
+	}
+	else if (fr = fopen(argv[0], "r"), fr == NULL) {
+		fprintf(stderr, "Error reading file %s", argv[0]);
+		return 2;
+	}
+
+	// Reading map name header
+	int ch;
+	do {
+		ch = fgetc(fr);
+		putchar(ch);
+	} while (ch != '#');
+
+	// reading 8 bytes of rubish + tiles data + ninja data
+	for (size_t i = 0; i < 8U + TILE_DATA_BYTE_COUNT + 8U; i++) {
+		ch = fgetc(fr);
+		putchar(ch);
+	}
+
+	unsigned pwr[] = { 256, 4096, 1, 16 };
+	unsigned cnt = 0;
+
+	// Read mine object count
+	for (size_t i = 0; i < 4U; i++) {
+		ch = fgetc(fr);
+
+		unsigned ch_value;
+		if (isdigit(ch))
+			ch_value = (unsigned)(ch - '0');
+		else if (isxdigit(ch))
+			ch_value = (unsigned)(10 + tolower(ch) - 'a');
+		else
+			assert(false);
+			 
+		cnt += pwr[i] * ch_value;
+	}
+
+	// Accept mines
+	for (size_t i = 0; i < cnt * 4; i++) {
+		ch = fgetc(fr);
+		putchar(ch);
+	}
+
+	cnt = 0;
+	// Read gold object count
+	for (size_t i = 0; i < 4U; i++) {
+		ch = fgetc(fr);
+
+		unsigned ch_value;
+		if (isdigit(ch))
+			ch_value = (unsigned)(ch - '0');
+		else if (isxdigit(ch))
+			ch_value = (unsigned)(10 + tolower(ch) - 'a');
+		else
+			assert(false);
+			 
+		cnt += pwr[i] * ch_value;
+	}
+	
+	// Gold count is zero
+	putchar('0');
+	putchar('0');
+	putchar('0');
+	putchar('0');
+
+	// Disregard gold data
+	cnt *= 4;
+	while (cnt--) {
 		(void)fgetc(fr);
 	}
 

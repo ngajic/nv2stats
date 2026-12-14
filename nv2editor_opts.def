@@ -2,5 +2,6 @@
     X(OPTION_RED_GOLD, "--rg", edit_red_gold, 0) \
     X(OPTION_SWITCH_GOLD_AND_MINE, "--sgm", edit_switch_gold_mine, 0) \
     X(OPTION_BANDS, "-b", edit_bands, 1) \
-    X(OPTION_FIX_SINGLE_NINJA, "-n", edit_single_ninja, 0)
+    X(OPTION_FIX_SINGLE_NINJA, "-n", edit_single_ninja, 0) \
+	X(OPTION_SPEEDRUN, "-s", edit_speedrun, 0)
     
