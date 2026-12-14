@@ -37,7 +37,7 @@ cmake -S . -B build -DNV2_HS_URL=example.com/scores -DNV2_DEMO_URL=example.com/d
 cmake --build build
 ```
 
-The executable will be at `build/nv2stats`.
+The executable will be in `build/`.
 
 ---
 
