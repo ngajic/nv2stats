@@ -285,7 +285,7 @@ int edit_bands(int argc, char **argv, struct tm *t) {
         s += w[k];
     }
 	
-	printf("$NAME#00000000");
+	printf("%%NAME#00000000");
 	for (int r = 0; r < rows; r++)
 		for (int c = 0; c < cols; c++)
 			for (int k = 0; (size_t)k < nb; k++)
@@ -293,10 +293,9 @@ int edit_bands(int argc, char **argv, struct tm *t) {
 				{
 					putchar(maps_buffer[k][2*(r * cols + c)]);
 					putchar(maps_buffer[k][2*(r * cols + c) + 1]);
-					// printf("%d %d %d %d\n", k, r, c, r * cols + c);
 				}
 
-	// ToDo: Write rest of the object data as empty data
+	puts("000000000000000000000000000000000000000000000000000000000000000000000000#");
 
     return 0;
 }
