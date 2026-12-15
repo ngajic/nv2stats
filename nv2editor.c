@@ -291,11 +291,12 @@ int edit_bands(int argc, char **argv, struct tm *t) {
 			for (int k = 0; (size_t)k < nb; k++)
 				if (bandOf[diag(r, c, cols, mirror)] == k)
 				{
-					putchar(maps_buffer[k][r * cols + c]);
-					putchar(maps_buffer[k][r * cols + c]);
+					putchar(maps_buffer[k][2*(r * cols + c)]);
+					putchar(maps_buffer[k][2*(r * cols + c]) + 1);
 					// printf("%d %d %d %d\n", k, r, c, r * cols + c);
 				}
-					
+
+	// ToDo: Write rest of the object data as empty data
 
     return 0;
 }
