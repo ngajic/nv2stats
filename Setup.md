@@ -1,4 +1,11 @@
-# nv2stats — Build Setup Guide
+# nv2 tool corpus — Build Setup Guide
+
+## Intro
+
+This repository holds project for two tools:
+
+- **nv2stats**  - Used to collect statistical information for Nv2.0 highscoring
+- **nv2editor** - Used to produce knockoffs of maps provided as input
 
 ## Prerequisites
 
@@ -37,7 +44,7 @@ cmake -S . -B build -DNV2_HS_URL=example.com/scores -DNV2_DEMO_URL=example.com/d
 cmake --build build
 ```
 
-The executable will be in `build/`.
+The executables will be in `build/`.
 
 ---
 
@@ -71,11 +78,11 @@ cmake --build build
 
 > **Note:** Replace `<path_to_vcpkg_repo_root>` with the actual path where you cloned vcpkg.
 
-The executable and the required `.dll` files will be placed together in the build output directory automatically.
+The executables and the required `.dll` files will be placed together in the build output directory automatically.
 
 ## Highscore database
 
-This tool works with a highscore database, called `highscores.db`, that needs to exist beforehand.
+***nv2stats** tool works with a highscore database, called `highscores.db`, that needs to exist beforehand.
 
 When starting anew you can create it yourself:
 
@@ -85,12 +92,25 @@ When starting anew you can create it yourself:
 
 or if you have obtained older one before, then you are all set!
 
-Idea behind this tool is producing timeline data for various charts, hence idea is keeping single highscore file for a day.
-Way one could use it for everyday work is when you need some statistical information for current highscores **at the end of the day**:
+## Usage
+
+Idea behind **nv2stats** tool is producing timeline data for various charts, hence the goal is keeping single highscore file for a day in a database.
+A way one could use it for everyday work is when you need some statistical information for current highscores **at the end of the day**:
 
 ```bash
-$ ./nv2stats --dm # Download current highscores and keep it in .hs2 file named after current date in YYYYMMDD.hs2 format
-$ ./nv2stats -i *.hs2 # Insert data to database. We assume single .hs2 file is present here.
-$ ./nv2stats --top10 <player> # Number of leaderboards <player> is present on.
-$ rm *.hs2 # Remove that highscore file, or move it elsewhere, not to polute directory for next use.
+./nv2stats --dm # Download current highscores and keep it in .hs2 file named after current date in YYYYMMDD.hs2 format
+./nv2stats -i *.hs2 # Insert data to database. We assume single .hs2 file is present here.
+./nv2stats --top10 <player> # Number of leaderboards <player> is present on.
+rm *.hs2 # Remove that highscore file, or move it elsewhere, not to polute directory for next use.
+```
+
+Idea behind **nv2editor** is to quickly create knockoff from input map, like a speedrun map, a red gold map (a map where gold pieces get replaced with mines), etc:
+
+```bash
+# Create speedrun map out of map whose data is in map_data.txt and save to speedrun_map_data.txt
+./nv2editor -s map_data.txt > speedrun_map_data.txt
+
+# Fix a map where multiple ninjas are present in data given level id 123456 and save it to fixed.txt
+# Here we show how nv2stats tool output for requesting map data can be used as standard input for the nv2editor tool
+./nv2stats -m 123456 | ./nv2editor -n > fixed.txt
 ```
