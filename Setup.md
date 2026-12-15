@@ -82,7 +82,7 @@ The executables and the required `.dll` files will be placed together in the bui
 
 ## Highscore database
 
-***nv2stats** tool works with a highscore database, called `highscores.db`, that needs to exist beforehand.
+**nv2stats** tool works with a highscore database, called `highscores.db`, that needs to exist beforehand.
 
 When starting anew you can create it yourself:
 
