@@ -1261,7 +1261,7 @@ int download_level_scores(int argc, char** argv, struct tm* t)
     char names[NUM_ENTRIES][MAX_NAME_LEN + 1] = { 0 };
     unsigned ids[NUM_ENTRIES] = { 0 };
     unsigned scores[NUM_ENTRIES] = { 0 };
-    int level = (int)strtol(argv[0], NULL, 10);
+    int level = (int)str_to_lvl(argv[0]);
 
     if (level < 0)
     {
@@ -1365,7 +1365,7 @@ int generate_level_history(int argc, char **argv, struct tm *t)
     int max_score = -1;
     char max_name[MAX_NAME_LEN + 1];
 
-    unsigned lvl = str_to_lvl(*argv);
+    unsigned lvl = str_to_lvl(*argv) - 1;
 
     rc = sqlite3_open("highscores.db", &db);
     if( rc ){
@@ -1582,7 +1582,7 @@ int generate_diff_level_history(int argc, char **argv, struct tm *t)
     int min_score = -1;
     char *zErrMsg;
 
-    unsigned lvl = str_to_lvl(*argv);
+    unsigned lvl = str_to_lvl(*argv) - 1;
 
     rc = sqlite3_open("highscores.db", &db);
     if( rc ){
@@ -2668,7 +2668,7 @@ int export_demo_data(int argc, char **argv, struct tm *t)
     (void)argc;
     (void)t;
 
-    unsigned int level_id = str_to_lvl(*argv++) + 1;
+    unsigned int level_id = str_to_lvl(*argv++);
 
     char *player_nick = *argv;
 
@@ -2814,7 +2814,7 @@ int get_leaderboard(int argc, char **argv, struct tm *t)
         return -1;
     }
 
-    unsigned lvl = str_to_lvl(*argv);
+    unsigned lvl = str_to_lvl(*argv) - 1;
 
     snprintf(sql_cmd, sizeof sql_cmd, 
         "SELECT place, nick, score FROM scores where level=%u order by day desc, place limit 10;", lvl);
